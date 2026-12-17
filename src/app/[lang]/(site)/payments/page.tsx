@@ -8,6 +8,7 @@ import { HeroPhotos } from "@/components/hero-photos";
 import { PhotoFrame } from "@/components/photo-frame";
 import { KanjiWatermark } from "@/components/kanji-watermark";
 import { MailEnvelope } from "@/components/mail-envelope";
+import { MatchingSponsorship } from "@/components/matching-sponsorship";
 import { SectionHeading } from "@/components/section-heading";
 import { SectionKicker } from "@/components/section-kicker";
 import { StickyColumn } from "@/components/sticky-column";
@@ -365,6 +366,9 @@ export default async function PaymentsPage() {
               </MailEnvelope>
             </div>
             <p className="mt-6 text-base leading-relaxed text-ink-soft">{dict.payments.checkMemo}</p>
+            {donation.showMatchingSponsorship && (
+              <MatchingSponsorship email={contact.email} copy={dict.payments.sponsorship} />
+            )}
           </div>
         </div>
       </section>

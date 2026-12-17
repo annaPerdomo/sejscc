@@ -212,7 +212,7 @@ const SECTION_ORDER: Record<EditablePageId, SectionSpec[]> = {
       anchor: "other-ways",
       manage: {
         href: "/admin/donations",
-        description: "The online donation form, who receives Zelle payments, and where to mail a check.",
+        description: "The online donation form, who receives Zelle payments, where to mail a check, and whether the matching gift note shows.",
         action: "Change donation details",
       },
     },

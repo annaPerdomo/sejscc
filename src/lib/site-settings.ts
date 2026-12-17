@@ -60,6 +60,7 @@ export type DonationDetails = {
   checkPayee: string;
   checkAddress: string;
   donateFormUrl: string;
+  showMatchingSponsorship: boolean;
 };
 
 export const getDonationDetails = cache(async function getDonationDetails(): Promise<DonationDetails> {
@@ -69,6 +70,7 @@ export const getDonationDetails = cache(async function getDonationDetails(): Pro
     checkPayee: settings?.checkPayee ?? DEFAULT_CHECK_PAYEE,
     checkAddress: settings?.checkAddress ?? settings?.address ?? CENTER_ADDRESS,
     donateFormUrl: settings?.donateFormUrl ?? ZEFFY_DONATION_EMBED_URL,
+    showMatchingSponsorship: settings?.showMatchingSponsorship ?? false,
   };
 });
 

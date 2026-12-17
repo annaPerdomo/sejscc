@@ -1041,6 +1041,12 @@
     "checkMemo": "Write “donation” in the memo line, and include your address so we can mail a receipt.",
     "questionsBefore": "Questions about giving, employer matching, or a gift in someone's memory? Email ",
     "questionsAfter": ".",
+    "sponsorship": {
+      "title": "Sponsor a matching gift",
+      "body": "A matching sponsor pledges to match what the community gives during a campaign, up to an amount they choose, so every gift goes twice as far. If you or your business would like to sponsor a match, the board would be glad to talk with you.",
+      "cta": "Ask about sponsoring a match",
+      "emailSubject": "Matching gift sponsorship"
+    },
     "donateReasons": [
       {
         "title": "Modernizing the campus",

@@ -125,6 +125,7 @@ export type DonationDetailsInput = {
   checkPayee: string;
   checkAddress: string;
   donateFormUrl: string;
+  showMatchingSponsorship: boolean;
 };
 
 const DONATE_FORM_URL_MAX = 500;
@@ -249,6 +250,7 @@ export async function updateDonationDetails(
       checkPayee: checkedDonationText("checkPayee", input.checkPayee),
       checkAddress: checkedDonationText("checkAddress", input.checkAddress),
       donateFormUrl: normalizeDonateFormUrl(input.donateFormUrl),
+      showMatchingSponsorship: input.showMatchingSponsorship === true,
     });
     revalidateSite();
   });

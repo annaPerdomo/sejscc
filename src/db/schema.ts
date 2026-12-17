@@ -175,6 +175,7 @@ export const siteSettings = pgTable("site_setting", {
   checkPayee: text("check_payee"),
   checkAddress: text("check_address"),
   donateFormUrl: text("donate_form_url"),
+  showMatchingSponsorship: boolean("show_matching_sponsorship").notNull().default(false),
   youthRegistrationUrl: text("youth_registration_url"),
   adultRegistrationUrl: text("adult_registration_url"),
   announcementText: text("announcement_text"),
