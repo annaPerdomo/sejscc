@@ -43,7 +43,7 @@ const ADMIN_PAGE_DETAILS: Record<EditablePageId, Omit<AdminPage, "id">> = {
     hub: "/admin/pages/about",
     action: "Change this page",
     alsoActiveFor: ["/admin/board"],
-    summary: "Our history, from 1925 to today, the board of directors, and how to reach us.",
+    summary: "Our history, from 1925 to today, the board of directors, how to reach us, and the private documentary page.",
   },
   donate: {
     menuLabel: "Donations",
