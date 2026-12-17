@@ -94,6 +94,7 @@ export function PhotoHero({
   aside,
   asideAt = "end",
   below,
+  short = false,
   children,
 }: {
   photo: string | StaticImageData;
@@ -113,6 +114,7 @@ export function PhotoHero({
   aside?: ReactNode;
   asideAt?: "start" | "end";
   below?: ReactNode;
+  short?: boolean;
   children?: ReactNode;
 }) {
   const asideAtStart = aside && asideAt === "start";
@@ -283,7 +285,7 @@ export function PhotoHero({
 
         <div
           ref={contentRef}
-          className={`relative mx-auto flex max-w-wide flex-col justify-center gap-12 px-5 pt-72 pb-16 sm:px-10 sm:pt-104 sm:pb-20 lg:pt-18 lg:min-h-page-hero lg:px-16 ${asideAtEnd ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-10" : ""}`}
+          className={`relative mx-auto flex max-w-wide flex-col justify-center gap-12 px-5 pt-72 pb-16 sm:px-10 sm:pt-104 sm:pb-20 lg:pt-18 ${short ? "lg:min-h-page-hero-short" : "lg:min-h-page-hero"} lg:px-16 ${asideAtEnd ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-10" : ""}`}
         >
           {asideAtStart ? (
             <div className="lg:-ml-8 lg:flex lg:items-start lg:gap-20">

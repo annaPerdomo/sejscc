@@ -589,7 +589,6 @@
     "titleLine1": "Sports &",
     "titleLine2": "Classes",
     "lede": "The center is shared by independent groups and programs — from Japanese language school to judo and basketball. Reach out to a group directly to join, or contact the center to start a new one.",
-    "scheduleCta": "Weekly schedule",
     "startCta": "Have an idea? Start a new club",
     "photoLabel": "Photo coming soon",
     "heroRotationAlts": [
@@ -614,13 +613,6 @@
     "pausedLabel": "Paused",
     "cancelledLabel": "Discontinued",
     "empty": "Group listings are coming soon. In the meantime, call the center at (562) 863-5996 to learn about Japanese school, judo, basketball, and other programs.",
-    "weekAccent": "一週間",
-    "weekCaption": "Week at a Glance",
-    "weekTitleLine1": "A week",
-    "weekTitleLine2": "at the center",
-    "weekNote": "Schedules can change — confirm times with the group before you visit.",
-    "weekCalendarCta": "See the facilities calendar",
-    "weekCalendarNote": "Room bookings, day by day — including one-time events and anything not on the weekly schedule above.",
     "weekDays": {
       "mon": "Mon",
       "tue": "Tue",
@@ -630,7 +622,6 @@
       "sat": "Sat",
       "sun": "Sun"
     },
-    "weekQuiet": "Quiet day — room for a new club?",
     "startAccent": "新しい輪",
     "startCaption": "Start Something New",
     "useTitleLine1": "Want to use",
