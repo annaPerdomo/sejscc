@@ -115,8 +115,7 @@ be built from these tokens via Tailwind utility classes.
   (plus `reveal-stagger` on a grid to cascade its columns — the cascade
   repeats with the column count, so a grid that isn't two-then-four across
   takes the variant naming its own columns: `reveal-stagger-2`,
-  `reveal-stagger-3`, `reveal-stagger-2-3`, `reveal-stagger-3-5`,
-  `reveal-stagger-4-7`), `reveal-rule`,
+  `reveal-stagger-3`, `reveal-stagger-2-3`, `reveal-stagger-3-5`), `reveal-rule`,
   `reveal-rail`, `reveal-pop`, `reveal-turn`, `timeline-fill` (a rail
   that fills to the middle of the screen as the reader scrolls),
   `timeline-dot` / `timeline-tick` (a point on that rail and the tick

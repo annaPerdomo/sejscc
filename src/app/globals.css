@@ -961,18 +961,6 @@ body {
         .reveal-stagger-3-5 > :nth-child(3n) {
           --reveal-shift: 12%;
         }
-
-        .reveal-stagger-4-7 > :nth-child(4n + 2) {
-          --reveal-shift: 6%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(4n + 3) {
-          --reveal-shift: 12%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(4n) {
-          --reveal-shift: 18%;
-        }
       }
 
       @media (width >= 64rem) {
@@ -990,8 +978,7 @@ body {
         }
 
         .reveal-stagger-2-3 > :nth-child(3n + 1),
-        .reveal-stagger-3-5 > :nth-child(5n + 1),
-        .reveal-stagger-4-7 > :nth-child(7n + 1) {
+        .reveal-stagger-3-5 > :nth-child(5n + 1) {
           --reveal-shift: 0%;
         }
 
@@ -1018,30 +1005,6 @@ body {
         }
 
         .reveal-stagger-3-5 > :nth-child(5n) {
-          --reveal-shift: 18%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 2) {
-          --reveal-shift: 3%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 3) {
-          --reveal-shift: 6%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 4) {
-          --reveal-shift: 9%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 5) {
-          --reveal-shift: 12%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 6) {
-          --reveal-shift: 15%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n) {
           --reveal-shift: 18%;
         }
       }
