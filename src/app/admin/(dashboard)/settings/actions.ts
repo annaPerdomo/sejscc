@@ -197,6 +197,48 @@ export async function disconnectBoardCalendar(): Promise<ActionResult> {
   });
 }
 
+const DOCUMENTARY_PASSCODE_MIN = 6;
+const DOCUMENTARY_PASSCODE_MAX = 64;
+
+export type DocumentaryInput = { videoUrl: string; passcode: string };
+
+export async function updateDocumentary(input: DocumentaryInput): Promise<ActionResult> {
+  return runAction(async () => {
+    const editor = await requireUser();
+    const videoUrl = input.videoUrl.trim();
+    const passcode = input.passcode.trim();
+
+    let saved: { documentaryVideoUrl: string | null; documentaryPasscode: string | null };
+    if (!videoUrl && !passcode) {
+      saved = { documentaryVideoUrl: null, documentaryPasscode: null };
+    } else {
+      const videoId = youtubeVideoId(videoUrl);
+      if (!videoId) {
+        throw new AdminError(
+          "That doesn't look like a YouTube link. Open the film on YouTube, choose Share, and copy the link."
+        );
+      }
+      if (passcode.length < DOCUMENTARY_PASSCODE_MIN || passcode.length > DOCUMENTARY_PASSCODE_MAX) {
+        throw new AdminError(
+          `Choose a passcode between ${DOCUMENTARY_PASSCODE_MIN} and ${DOCUMENTARY_PASSCODE_MAX} characters.`
+        );
+      }
+      saved = {
+        documentaryVideoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+        documentaryPasscode: passcode,
+      };
+    }
+
+    try {
+      await upsertSiteSettings(editor, saved);
+    } catch {
+      throw new AdminError("The documentary couldn't be saved. Try again in a moment.");
+    }
+    revalidatePath("/[lang]/documentary", "page");
+    revalidatePath("/admin/videos");
+  });
+}
+
 export async function updateDonationDetails(
   input: DonationDetailsInput
 ): Promise<ActionResult> {

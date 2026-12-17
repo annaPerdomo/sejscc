@@ -1064,6 +1064,19 @@
       }
     ]
   },
+  "documentary": {
+    "metaTitle": "ドキュメンタリー",
+    "kickerAccent": "記録映画",
+    "kickerCaption": "Our Documentary",
+    "title": "私たちのドキュメンタリー",
+    "lede": "この映像は、ご招待した皆さまにお届けしています。お知らせしたパスコードを入力してご覧ください。",
+    "passcodeLabel": "パスコード",
+    "submit": "映像を見る",
+    "wrongPasscode": "パスコードが正しくありません。もう一度ご確認いただくか、センターに最新のパスコードをお問い合わせください。",
+    "unavailable": "現在この映像はご覧いただけません。後ほどもう一度お試しください。",
+    "videoTitle": "SEJSCC ドキュメンタリー",
+    "unlockedLede": "ご覧いただきありがとうございます。パスコードはコミュニティの外に共有しないようお願いいたします。"
+  },
   "languageToggle": {
     "label": "言語"
   }

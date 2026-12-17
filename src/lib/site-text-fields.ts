@@ -79,6 +79,19 @@ export const SITE_TEXT_PAGES: SiteTextPage[] = [
         field("home.history.body", "Paragraph", "body"),
         field("home.history.missionText", "Mission statement", "body"),
       ]),
+      section("about-documentary", [
+        field("documentary.kickerCaption", "Small line above the heading", "short"),
+        field("documentary.title", "Heading", "heading"),
+        field("documentary.unlockedLede", "Opening sentence, once the film is showing", "body"),
+        field("documentary.unavailable", "Shown when the film isn't available", "body"),
+        field("documentary.videoTitle", "Film's name for screen readers", "short"),
+      ]),
+      section("about-documentary-locked", [
+        field("documentary.lede", "Opening sentence, before the passcode is entered", "body"),
+        field("documentary.passcodeLabel", "Label above the passcode box", "short"),
+        field("documentary.submit", "Button under the passcode box", "short"),
+        field("documentary.wrongPasscode", "Shown when the passcode is wrong", "body"),
+      ]),
     ],
   },
   {
@@ -259,6 +272,7 @@ const PAGE_WORD_SOURCES: Record<SiteTextPage["id"], { namespaces: string[]; from
     namespaces: [
       "home.history",
       "home.board",
+      "documentary",
     ],
     fromDatabase: [],
   },

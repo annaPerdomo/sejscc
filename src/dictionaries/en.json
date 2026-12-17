@@ -1064,6 +1064,19 @@
       }
     ]
   },
+  "documentary": {
+    "metaTitle": "Documentary",
+    "kickerAccent": "記録映画",
+    "kickerCaption": "Our Documentary",
+    "title": "Our documentary",
+    "lede": "This film is shared with our community by invitation. Enter the passcode you were given to watch.",
+    "passcodeLabel": "Passcode",
+    "submit": "Watch the film",
+    "wrongPasscode": "That passcode didn't work. Check it and try again, or ask the center for the current passcode.",
+    "unavailable": "The film isn't available right now. Please check back later.",
+    "videoTitle": "SEJSCC documentary",
+    "unlockedLede": "Thank you for watching. Please keep the passcode within our community."
+  },
   "languageToggle": {
     "label": "Language"
   }
