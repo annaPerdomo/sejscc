@@ -76,6 +76,35 @@ export function AdminTextArea({
   );
 }
 
+export function AdminCheckbox({
+  label,
+  help,
+  checked,
+  onChange,
+  className = "",
+}: {
+  label: string;
+  help: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <label className={`flex items-start gap-3 ${className}`.trim()}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-1 h-5 w-5 accent-indigo"
+      />
+      <span>
+        <span className="block font-semibold text-ink">{label}</span>
+        <span className="mt-0.5 block text-sm text-stone">{help}</span>
+      </span>
+    </label>
+  );
+}
+
 export function AdminSelect({
   label,
   badge,

@@ -91,6 +91,11 @@ type SectionSpec = {
 };
 
 const PAGE_VIEWS: Partial<Record<EditablePageId, PageView[]>> = {
+  about: [
+    { id: "about", label: "About Us", href: "/about" },
+    { id: "documentary", label: "Documentary", href: "/documentary" },
+    { id: "documentary-locked", label: "Documentary, before the passcode", href: "/documentary?preview=locked" },
+  ],
   events: [
     { id: "upcoming", label: "Events", href: "/events" },
     { id: "calendar", label: "Calendar", href: "/calendar" },
@@ -148,6 +153,17 @@ const SECTION_ORDER: Record<EditablePageId, SectionSpec[]> = {
         action: "Change the board section",
       },
     },
+    {
+      id: "about-documentary",
+      label: "Documentary page",
+      view: "documentary",
+      manage: {
+        href: "/admin/videos",
+        description: "The film's YouTube link and the passcode viewers type.",
+        action: "Change the film or passcode",
+      },
+    },
+    { id: "about-documentary-locked", label: "Documentary page, before the passcode", view: "documentary-locked" },
   ],
   school: [
     { id: "school-top", label: "Top of the page" },
@@ -196,7 +212,7 @@ const SECTION_ORDER: Record<EditablePageId, SectionSpec[]> = {
       anchor: "other-ways",
       manage: {
         href: "/admin/donations",
-        description: "The online donation form, who receives Zelle payments, and where to mail a check.",
+        description: "The online donation form, who receives Zelle payments, where to mail a check, and whether the matching gift note shows.",
         action: "Change donation details",
       },
     },

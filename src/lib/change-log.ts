@@ -79,8 +79,16 @@ export const CHANGE_KINDS = {
     area: "Site details",
     missingMeansOriginal: true,
     read: () =>
-      db.select().from(siteSettings).where(eq(siteSettings.id, SITE_SETTINGS_ID)).then(first),
-    label: () => "Contact, donation, banner and video details",
+      db
+        .select()
+        .from(siteSettings)
+        .where(eq(siteSettings.id, SITE_SETTINGS_ID))
+        .then(first)
+        .then(
+          (row) =>
+            row && { ...row, boardCalendarAddress: row.boardCalendarAddress ? "Connected" : null },
+        ),
+    label: () => "Contact, donation, banner, video and board calendar details",
   }),
   siteText: changeKind({
     area: "Words on a page",

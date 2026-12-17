@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AdminAlert } from "@/components/admin/admin-alert";
 import { AdminButton, AdminFormActions } from "@/components/admin/admin-button";
 import { AdminCard } from "@/components/admin/admin-card";
-import { AdminTextField } from "@/components/admin/admin-field";
+import { AdminCheckbox, AdminTextField } from "@/components/admin/admin-field";
 import { expectOk } from "@/lib/action-result";
 import { ZELLE_FALLBACK_EMAIL } from "@/lib/donate";
 import { updateDonationDetails } from "../settings/actions";
@@ -15,6 +15,7 @@ type DonationFormValues = {
   checkPayee: string;
   checkAddress: string;
   donateFormUrl: string;
+  showMatchingSponsorship: boolean;
 };
 
 export function DonationDetailsForm({
@@ -33,6 +34,9 @@ export function DonationDetailsForm({
   const [donateFormUrl, setDonateFormUrl] = useState(
     initialDonation.donateFormUrl
   );
+  const [showMatchingSponsorship, setShowMatchingSponsorship] = useState(
+    initialDonation.showMatchingSponsorship
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState("");
@@ -50,6 +54,7 @@ export function DonationDetailsForm({
           checkPayee,
           checkAddress,
           donateFormUrl,
+          showMatchingSponsorship,
         })
       );
       setSaved("Saved — the donation page now shows these details.");
@@ -123,6 +128,13 @@ export function DonationDetailsForm({
               form.
             </p>
           </div>
+
+          <AdminCheckbox
+            label="Show the matching gift sponsorship on the Support Us page"
+            help="Leave this off until the board is ready to invite sponsors. To change its words, open Donations under Pages of the website and choose Additional changes."
+            checked={showMatchingSponsorship}
+            onChange={setShowMatchingSponsorship}
+          />
         </div>
 
         {error && (

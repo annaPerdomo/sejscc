@@ -79,6 +79,19 @@ export const SITE_TEXT_PAGES: SiteTextPage[] = [
         field("home.history.body", "Paragraph", "body"),
         field("home.history.missionText", "Mission statement", "body"),
       ]),
+      section("about-documentary", [
+        field("documentary.kickerCaption", "Small line above the heading", "short"),
+        field("documentary.title", "Heading", "heading"),
+        field("documentary.unlockedLede", "Opening sentence, once the film is showing", "body"),
+        field("documentary.unavailable", "Shown when the film isn't available", "body"),
+        field("documentary.videoTitle", "Film's name for screen readers", "short"),
+      ]),
+      section("about-documentary-locked", [
+        field("documentary.lede", "Opening sentence, before the passcode is entered", "body"),
+        field("documentary.passcodeLabel", "Label above the passcode box", "short"),
+        field("documentary.submit", "Button under the passcode box", "short"),
+        field("documentary.wrongPasscode", "Shown when the passcode is wrong", "body"),
+      ]),
     ],
   },
   {
@@ -153,6 +166,10 @@ export const SITE_TEXT_PAGES: SiteTextPage[] = [
         field("payments.zelleText", "Zelle paragraph", "body"),
         field("payments.zelleMemo", "Zelle memo note", "body"),
         field("payments.checkMemo", "Check memo note", "body"),
+        field("payments.sponsorship.title", "Matching gift heading", "short"),
+        field("payments.sponsorship.body", "Matching gift paragraph", "body"),
+        field("payments.sponsorship.cta", "Matching gift link", "short"),
+        field("payments.sponsorship.emailSubject", "Matching gift email subject", "short"),
         field("payments.questionsBefore", "Closing sentence (the center's email address follows it)", "body"),
       ]),
     ],
@@ -173,9 +190,6 @@ export const SITE_TEXT_PAGES: SiteTextPage[] = [
         field("events.lede", "Opening sentence (shown when no event is coming up)", "body"),
       ]),
       section("events-calendar", [
-        field("events.calendars.pageTitleLine1", "Heading, first line", "heading"),
-        field("events.calendars.pageTitleLine2", "Heading, second line", "heading"),
-        field("events.calendars.pageLede", "Opening sentence (shown if today’s bookings can’t be loaded)", "body"),
         field("events.calendars.facilities.description", "Line under “Facilities calendar”", "body"),
         field("events.calendars.comingEvents.description", "Line under “School holidays & center dates”", "body"),
       ]),
@@ -262,6 +276,7 @@ const PAGE_WORD_SOURCES: Record<SiteTextPage["id"], { namespaces: string[]; from
     namespaces: [
       "home.history",
       "home.board",
+      "documentary",
     ],
     fromDatabase: [],
   },

@@ -22,6 +22,7 @@ export default async function DonationsPage() {
             checkPayee: settings?.checkPayee ?? "",
             checkAddress: settings?.checkAddress ?? "",
             donateFormUrl: settings?.donateFormUrl ?? "",
+            showMatchingSponsorship: settings?.showMatchingSponsorship ?? false,
           }}
         />
       </div>

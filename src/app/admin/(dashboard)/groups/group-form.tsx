@@ -12,6 +12,7 @@ import {
 } from "@/components/admin/admin-card";
 import {
   AdminCharacterCount,
+  AdminCheckbox,
   AdminOptional,
   AdminRequired,
   AdminSelect,
@@ -332,23 +333,13 @@ export function GroupForm({ group }: { group?: ExistingGroup }) {
           frame, never cropped.
         </p>
         {previewUrl && (
-          <label className="mt-4 flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={imageIsLogo}
-              onChange={(e) => setImageIsLogo(e.target.checked)}
-              className="mt-1 h-5 w-5 accent-indigo"
-            />
-            <span>
-              <span className="block font-semibold text-ink">
-                This image is the group’s logo
-              </span>
-              <span className="mt-0.5 block text-sm text-stone">
-                Logos also appear next to the group’s name on the home page.
-                Leave unchecked if it’s a photo.
-              </span>
-            </span>
-          </label>
+          <AdminCheckbox
+            className="mt-4"
+            label="This image is the group’s logo"
+            help="Logos also appear next to the group’s name on the home page. Leave unchecked if it’s a photo."
+            checked={imageIsLogo}
+            onChange={setImageIsLogo}
+          />
         )}
       </AdminCard>
 
@@ -499,22 +490,13 @@ export function GroupForm({ group }: { group?: ExistingGroup }) {
 
       <AdminCard>
         <AdminCardHeading step={6}>On the Website</AdminCardHeading>
-        <label className="mt-4 flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-            className="mt-1 h-5 w-5 accent-indigo"
-          />
-          <span>
-            <span className="block font-semibold text-ink">
-              Show this group on the website
-            </span>
-            <span className="mt-0.5 block text-sm text-stone">
-              Uncheck to hide the group without deleting it.
-            </span>
-          </span>
-        </label>
+        <AdminCheckbox
+          className="mt-4"
+          label="Show this group on the website"
+          help="Uncheck to hide the group without deleting it."
+          checked={active}
+          onChange={setActive}
+        />
         <div className="mt-5">
           <AdminSelect
             label="Meeting status"

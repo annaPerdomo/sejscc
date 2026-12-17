@@ -25,7 +25,8 @@ All design tokens live in `@theme` in [globals.css](src/app/globals.css)
 `aspect-card` (card media), `aspect-photo`, `aspect-band`; widths: `max-w-wide`
 (the event rows, wider than the `max-w-6xl` the rest of a section sits in);
 heights: `min-h-page-hero` (a page's opening photo, the screen below the
-header), `h-stack-panel` (a sticky panel in a stack) and `min-h-year-photo` (the
+header; `min-h-page-hero-short` is a three-quarter-height sample on the
+Sports & Classes page for the board to compare), `h-stack-panel` (a sticky panel in a stack) and `min-h-year-photo` (the
 school-year photo, short enough to share a screen with its caption);
 spacing: `pb-safe-bottom` (a bar pinned to the viewport's bottom edge,
 clear of iOS's home indicator); container breakpoints: `@volunteer-sm` /
@@ -100,8 +101,7 @@ be built from these tokens via Tailwind utility classes.
   `calendar-menu` (a
   `<details>` disclosure styled as a button), `date-page` (a tear-off day
   calendar page; its band is `date-page-month`, and it is decorative, so the
-  date must also be in words), `nafuda` (a dojo's wooden
-  name tag, for the weekly board), `paper-sheet` (a document with a folded
+  date must also be in words), `paper-sheet` (a document with a folded
   corner; its clip-path also clips shadows and focus rings, so those go on a
   wrapper), `envelope` (the front of an envelope addressed for check-by-mail gifts) with its
   perforated `postage-stamp`, `then-now` / `then-now-stage` /
@@ -115,8 +115,7 @@ be built from these tokens via Tailwind utility classes.
   (plus `reveal-stagger` on a grid to cascade its columns — the cascade
   repeats with the column count, so a grid that isn't two-then-four across
   takes the variant naming its own columns: `reveal-stagger-2`,
-  `reveal-stagger-3`, `reveal-stagger-2-3`, `reveal-stagger-3-5`,
-  `reveal-stagger-4-7`), `reveal-rule`,
+  `reveal-stagger-3`, `reveal-stagger-2-3`, `reveal-stagger-3-5`), `reveal-rule`,
   `reveal-rail`, `reveal-pop`, `reveal-turn`, `timeline-fill` (a rail
   that fills to the middle of the screen as the reader scrolls),
   `timeline-dot` / `timeline-tick` (a point on that rail and the tick

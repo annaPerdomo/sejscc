@@ -47,6 +47,9 @@
      a height a wide monitor can still frame. */
   --spacing-page-hero: min(calc(100svh - 8.5rem), 54rem);
 
+  /* A sample at three quarters of that, for the board to compare. */
+  --spacing-page-hero-short: calc(var(--spacing-page-hero) * 0.75);
+
   /* A stacked panel leaves a strip of the one beneath it showing. */
   --spacing-stack-panel: calc(100svh - 10rem);
 
@@ -816,29 +819,6 @@ body {
     text-align: center;
   }
 
-  .nafuda {
-    position: relative;
-    padding: --spacing(3) --spacing(3) --spacing(2.5);
-    border-radius: var(--radius-xs);
-    background: linear-gradient(180deg, var(--color-cream), var(--color-sand));
-    color: var(--color-ink-deep);
-    box-shadow:
-      inset 0 0 0 1px --alpha(var(--color-gold) / 70%),
-      0 6px 14px --alpha(var(--color-ink-deep) / 45%);
-  }
-
-  .nafuda::before {
-    content: "";
-    position: absolute;
-    top: --spacing(1);
-    left: 50%;
-    width: --spacing(1.5);
-    height: --spacing(1.5);
-    border-radius: calc(infinity * 1px);
-    background: --alpha(var(--color-ink-deep) / 55%);
-    translate: -50% 0;
-  }
-
   .paper-sheet {
     position: relative;
     background: var(--color-white);
@@ -981,18 +961,6 @@ body {
         .reveal-stagger-3-5 > :nth-child(3n) {
           --reveal-shift: 12%;
         }
-
-        .reveal-stagger-4-7 > :nth-child(4n + 2) {
-          --reveal-shift: 6%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(4n + 3) {
-          --reveal-shift: 12%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(4n) {
-          --reveal-shift: 18%;
-        }
       }
 
       @media (width >= 64rem) {
@@ -1010,8 +978,7 @@ body {
         }
 
         .reveal-stagger-2-3 > :nth-child(3n + 1),
-        .reveal-stagger-3-5 > :nth-child(5n + 1),
-        .reveal-stagger-4-7 > :nth-child(7n + 1) {
+        .reveal-stagger-3-5 > :nth-child(5n + 1) {
           --reveal-shift: 0%;
         }
 
@@ -1038,30 +1005,6 @@ body {
         }
 
         .reveal-stagger-3-5 > :nth-child(5n) {
-          --reveal-shift: 18%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 2) {
-          --reveal-shift: 3%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 3) {
-          --reveal-shift: 6%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 4) {
-          --reveal-shift: 9%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 5) {
-          --reveal-shift: 12%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n + 6) {
-          --reveal-shift: 15%;
-        }
-
-        .reveal-stagger-4-7 > :nth-child(7n) {
           --reveal-shift: 18%;
         }
       }

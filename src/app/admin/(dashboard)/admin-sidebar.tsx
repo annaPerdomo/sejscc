@@ -28,6 +28,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: null,
     items: [
       { href: "/admin", label: "Start here" },
+      { href: "/admin/board-calendar", label: "Board calendar" },
       { href: ADMIN_TUTORIAL_URL, label: "How-to video", external: true },
     ],
   },
@@ -69,7 +70,9 @@ const footerButton = `block rounded-lg px-3 py-2 text-sm ${buttonVariantClass("o
 
 function isActive(pathname: string, item: NavItem) {
   if (item.href === "/admin") return pathname === "/admin";
-  return [item.href, ...(item.alsoActiveFor ?? [])].some((href) => pathname.startsWith(href));
+  return [item.href, ...(item.alsoActiveFor ?? [])].some(
+    (href) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 }
 
 export function AdminSidebar({

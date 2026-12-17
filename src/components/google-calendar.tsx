@@ -45,6 +45,7 @@ export function GoogleCalendar({
   description,
   frameTitle,
   openLabel,
+  bare = false,
 }: {
   source: CalendarSource;
   locale: Locale;
@@ -52,18 +53,23 @@ export function GoogleCalendar({
   description: string;
   frameTitle: string;
   openLabel: string;
+  bare?: boolean;
 }) {
   const { calendarId, compactView, wideView, frameHeight } = source;
   const view = useCalendarView(compactView, wideView);
 
   return (
-    <article className="reveal-rise overflow-clip rounded-sm bg-white shadow-xl ring-1 ring-ink/5">
-      <div className="border-t-4 border-gold bg-navy px-6 pt-7 pb-6 sm:px-8">
-        <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">{label}</h2>
-        <p className="mt-2 max-w-2xl text-base leading-relaxed text-white/85">
-          {description}
-        </p>
-      </div>
+    <article
+      className={`overflow-clip rounded-sm bg-white shadow-xl ring-1 ring-ink/5 ${bare ? "" : "reveal-rise"}`}
+    >
+      {!bare && (
+        <div className="border-t-4 border-gold bg-navy px-6 pt-7 pb-6 sm:px-8">
+          <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">{label}</h2>
+          <p className="mt-2 max-w-2xl text-base leading-relaxed text-white/85">
+            {description}
+          </p>
+        </div>
+      )}
 
       {view ? (
         <iframe

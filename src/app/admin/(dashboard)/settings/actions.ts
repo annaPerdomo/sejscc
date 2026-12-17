@@ -1,10 +1,13 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { SITE_SETTINGS_ID, siteSettings } from "@/db/schema";
 import { AdminError, runAction, type ActionResult } from "@/lib/action-result";
 import { requireAdmin, requireUser, revalidateSite } from "@/lib/admin";
+import { parseBoardCalendarAddress } from "@/lib/board-calendar";
+import { getCalendarFeedAt } from "@/lib/calendar-feed";
 import { CENTER_ADDRESS, CENTER_EMAIL, CENTER_PHONE } from "@/lib/center";
 import { trackChange, type Editor } from "@/lib/change-log";
 import { normalizeContactEmail, wallClockNow } from "@/lib/format";
@@ -122,6 +125,7 @@ export type DonationDetailsInput = {
   checkPayee: string;
   checkAddress: string;
   donateFormUrl: string;
+  showMatchingSponsorship: boolean;
 };
 
 const DONATE_FORM_URL_MAX = 500;
@@ -159,6 +163,83 @@ function checkedDonationText(field: keyof typeof DONATION_TEXT_LIMITS, raw: stri
   return value || null;
 }
 
+async function saveBoardCalendarAddress(admin: Editor, boardCalendarAddress: string | null) {
+  try {
+    await upsertSiteSettings(admin, { boardCalendarAddress });
+  } catch {
+    throw new AdminError("The board calendar couldn't be saved. Try again in a moment.");
+  }
+  revalidatePath("/admin/board-calendar");
+}
+
+export async function connectBoardCalendar(raw: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const admin = await requireAdmin();
+    if (!raw.trim()) throw new AdminError("Paste the secret address from Google Calendar first.");
+    const address = parseBoardCalendarAddress(raw);
+    if (!address) {
+      throw new AdminError(
+        "That isn't the board calendar's secret address. In Google Calendar, copy the address under “Secret address in iCal format” and paste it here."
+      );
+    }
+    if (!(await getCalendarFeedAt(address, { cache: "no-store" }))) {
+      throw new AdminError(
+        "Google Calendar didn't send the board calendar for that address. Check that you copied the secret address for the board's calendar, then try again."
+      );
+    }
+    await saveBoardCalendarAddress(admin, address);
+  });
+}
+
+export async function disconnectBoardCalendar(): Promise<ActionResult> {
+  return runAction(async () => {
+    const admin = await requireAdmin();
+    await saveBoardCalendarAddress(admin, null);
+  });
+}
+
+const DOCUMENTARY_PASSCODE_MIN = 6;
+const DOCUMENTARY_PASSCODE_MAX = 64;
+
+export type DocumentaryInput = { videoUrl: string; passcode: string };
+
+export async function updateDocumentary(input: DocumentaryInput): Promise<ActionResult> {
+  return runAction(async () => {
+    const editor = await requireUser();
+    const videoUrl = input.videoUrl.trim();
+    const passcode = input.passcode.trim();
+
+    let saved: { documentaryVideoUrl: string | null; documentaryPasscode: string | null };
+    if (!videoUrl && !passcode) {
+      saved = { documentaryVideoUrl: null, documentaryPasscode: null };
+    } else {
+      const videoId = youtubeVideoId(videoUrl);
+      if (!videoId) {
+        throw new AdminError(
+          "That doesn't look like a YouTube link. Open the film on YouTube, choose Share, and copy the link."
+        );
+      }
+      if (passcode.length < DOCUMENTARY_PASSCODE_MIN || passcode.length > DOCUMENTARY_PASSCODE_MAX) {
+        throw new AdminError(
+          `Choose a passcode between ${DOCUMENTARY_PASSCODE_MIN} and ${DOCUMENTARY_PASSCODE_MAX} characters.`
+        );
+      }
+      saved = {
+        documentaryVideoUrl: `https://www.youtube.com/watch?v=${videoId}`,
+        documentaryPasscode: passcode,
+      };
+    }
+
+    try {
+      await upsertSiteSettings(editor, saved);
+    } catch {
+      throw new AdminError("The documentary couldn't be saved. Try again in a moment.");
+    }
+    revalidatePath("/[lang]/documentary", "page");
+    revalidatePath("/admin/videos");
+  });
+}
+
 export async function updateDonationDetails(
   input: DonationDetailsInput
 ): Promise<ActionResult> {
@@ -169,6 +250,7 @@ export async function updateDonationDetails(
       checkPayee: checkedDonationText("checkPayee", input.checkPayee),
       checkAddress: checkedDonationText("checkAddress", input.checkAddress),
       donateFormUrl: normalizeDonateFormUrl(input.donateFormUrl),
+      showMatchingSponsorship: input.showMatchingSponsorship === true,
     });
     revalidateSite();
   });

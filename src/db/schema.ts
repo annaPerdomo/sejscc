@@ -175,6 +175,7 @@ export const siteSettings = pgTable("site_setting", {
   checkPayee: text("check_payee"),
   checkAddress: text("check_address"),
   donateFormUrl: text("donate_form_url"),
+  showMatchingSponsorship: boolean("show_matching_sponsorship").notNull().default(false),
   youthRegistrationUrl: text("youth_registration_url"),
   adultRegistrationUrl: text("adult_registration_url"),
   announcementText: text("announcement_text"),
@@ -182,6 +183,9 @@ export const siteSettings = pgTable("site_setting", {
   announcementUrl: text("announcement_url"),
   announcementLinkLabel: text("announcement_link_label"),
   announcementUntil: timestamp("announcement_until", { mode: "date" }),
+  boardCalendarAddress: text("board_calendar_address"),
+  documentaryVideoUrl: text("documentary_video_url"),
+  documentaryPasscode: text("documentary_passcode"),
   updatedAt: timestamp("updated_at", { mode: "date" })
     .notNull()
     .defaultNow()
