@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/components/carousel-hooks";
 import { EventMeta } from "@/components/event-meta";
 import { CALENDAR_SPACES, type CalendarSpace, type DayBooking } from "@/lib/calendar-spaces";
 
@@ -43,6 +44,9 @@ const SPACE_STYLES: Record<CalendarSpace, { chip: string; dot: string }> = {
 
 const CHIPS_PER_DAY = 3;
 const DOTS_PER_DAY = 4;
+
+const FOCUS_RING_LIGHT =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo";
@@ -93,6 +97,25 @@ export function FacilityCalendar({
 }) {
   const [selectedKey, setSelectedKey] = useState(initialKey);
   const [space, setSpace] = useState<CalendarSpace | null>(null);
+  const [picks, setPicks] = useState(0);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const dayTitleRef = useRef<HTMLHeadingElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const selectDay = (key: string) => {
+    setSelectedKey(key);
+    setPicks((count) => count + 1);
+  };
+
+  useEffect(() => {
+    if (picks === 0) return;
+    const behavior = reduceMotion ? "auto" : "smooth";
+    if (window.matchMedia("(min-width: 64rem)").matches) {
+      dayTitleRef.current?.scrollIntoView({ block: "nearest", behavior });
+    } else {
+      detailsRef.current?.scrollIntoView({ block: "start", behavior });
+    }
+  }, [picks, reduceMotion]);
 
   const cells = weeks.flat().filter((cell): cell is CalendarCell => cell !== null);
   const spacesInUse = CALENDAR_SPACES.filter((candidate) =>
@@ -110,10 +133,42 @@ export function FacilityCalendar({
 
   return (
     <div className="overflow-clip rounded-sm bg-white shadow-xl ring-1 ring-ink/5">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t-4 border-gold bg-navy px-5 py-5 text-white sm:px-8">
-        <h3 className="font-display text-3xl font-light tracking-[0.01em] sm:text-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t-4 border-gold bg-navy px-5 py-3 text-white sm:px-8">
+        <h2 className="font-display text-3xl font-light tracking-[0.01em] sm:text-4xl">
           {monthLabel}
-        </h3>
+        </h2>
+        {spacesInUse.length > 1 && (
+          <div
+            role="group"
+            aria-label={labels.filter}
+            className="order-last flex basis-full flex-wrap gap-2 lg:order-none lg:basis-auto"
+          >
+            {[null, ...spacesInUse].map((option) => {
+              const pressed = space === option;
+              return (
+                <button
+                  key={option ?? "all"}
+                  type="button"
+                  aria-pressed={pressed}
+                  onClick={() => setSpace(option)}
+                  className={`flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 font-display text-base font-semibold transition-colors ${FOCUS_RING_LIGHT} ${
+                    pressed
+                      ? "border-white bg-white text-navy"
+                      : "border-white/60 text-white hover:border-white"
+                  }`}
+                >
+                  {option && (
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 rounded-full ring-2 ring-white ${SPACE_STYLES[option].dot}`}
+                    />
+                  )}
+                  {option ? spaceLabels[option] : labels.allSpaces}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="flex items-center gap-3">
           {todayHref && (
             <Link
@@ -142,147 +197,119 @@ export function FacilityCalendar({
         </div>
       </div>
 
-      {spacesInUse.length > 1 && (
-        <div
-          role="group"
-          aria-label={labels.filter}
-          className="flex flex-wrap gap-2 border-b border-line px-5 py-4 sm:px-8"
-        >
-          {[null, ...spacesInUse].map((option) => {
-            const pressed = space === option;
+      <div aria-hidden="true" className="grid grid-cols-7 border-b border-line bg-mist">
+        {weekdays.map((weekday) => (
+          <span
+            key={weekday.long}
+            className="py-2.5 text-center font-display text-sm font-semibold tracking-[0.08em] text-ink-soft uppercase"
+          >
+            {weekday.short}
+          </span>
+        ))}
+      </div>
+      {weeks.map((week, row) => (
+        <div key={row} className="grid grid-cols-7">
+          {week.map((cell, column) => {
+            if (!cell) {
+              return (
+                <div
+                  key={column}
+                  className="border-b border-line bg-mist/60 not-first:border-l"
+                />
+              );
+            }
+            const bookings = shown(cell);
+            const isSelected = cell.key === selected.key;
+            const isToday = cell.key === todayKey;
             return (
               <button
-                key={option ?? "all"}
+                key={cell.key}
                 type="button"
-                aria-pressed={pressed}
-                onClick={() => setSpace(option)}
-                className={`flex min-h-11 items-center gap-2 rounded-full border-2 px-4 py-2 font-display text-base font-semibold transition-colors ${FOCUS_RING} ${
-                  pressed
-                    ? "border-navy bg-navy text-white"
-                    : "border-line bg-white text-ink hover:border-ink"
+                aria-pressed={isSelected}
+                aria-label={dayAria(cell, bookings.length)}
+                onClick={() => selectDay(cell.key)}
+                className={`relative flex min-h-16 min-w-0 flex-col items-center gap-1 border-b border-line p-1.5 text-left transition-colors not-first:border-l focus-visible:z-10 lg:min-h-24 lg:items-stretch lg:gap-0.5 lg:p-1 ${FOCUS_RING} ${
+                  isSelected ? "bg-azure ring-2 ring-indigo ring-inset" : "hover:bg-mist"
                 }`}
               >
-                {option && (
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-base font-semibold lg:h-6 lg:w-6 ${
+                    isToday ? "bg-magenta text-white" : "text-ink"
+                  }`}
+                >
+                  {cell.day}
+                </span>
+                <span aria-hidden="true" className="flex flex-wrap justify-center gap-1 lg:hidden">
+                  {bookings.slice(0, DOTS_PER_DAY).map((booking) => (
+                    <span
+                      key={booking.id}
+                      className={`h-1.5 w-1.5 rounded-full ${SPACE_STYLES[booking.space].dot}`}
+                    />
+                  ))}
+                </span>
+                <span aria-hidden="true" className="hidden min-w-0 flex-col gap-1 lg:flex">
+                  {bookings.slice(0, CHIPS_PER_DAY).map((booking) => (
+                    <span
+                      key={booking.id}
+                      className={`truncate rounded-xs border-l-4 px-1.5 py-0 text-xs leading-snug text-ink xl:text-sm ${SPACE_STYLES[booking.space].chip}`}
+                    >
+                      {booking.title}
+                    </span>
+                  ))}
+                </span>
+                {bookings.length > CHIPS_PER_DAY && (
                   <span
                     aria-hidden="true"
-                    className={`h-2.5 w-2.5 rounded-full ${pressed ? "bg-white" : SPACE_STYLES[option].dot}`}
-                  />
+                    className="absolute top-1.5 right-2 hidden font-display text-xs font-semibold text-ink-soft lg:block xl:text-sm"
+                  >
+                    {labels.more.replace("{count}", String(bookings.length - CHIPS_PER_DAY))}
+                  </span>
                 )}
-                {option ? spaceLabels[option] : labels.allSpaces}
               </button>
             );
           })}
         </div>
-      )}
+      ))}
 
-      <div className="lg:grid lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <div aria-hidden="true" className="grid grid-cols-7 border-b border-line bg-mist">
-            {weekdays.map((weekday) => (
-              <span
-                key={weekday.long}
-                className="py-2.5 text-center font-display text-sm font-semibold tracking-[0.08em] text-ink-soft uppercase"
+      <div
+        ref={detailsRef}
+        aria-live="polite"
+        className="scroll-mt-28 border-t border-line px-5 py-7 sm:px-8"
+      >
+        {selected.key === todayKey && (
+          <p className="mb-1 font-display text-sm font-semibold tracking-[0.16em] text-magenta-deep uppercase">
+            {labels.today}
+          </p>
+        )}
+        <h3 ref={dayTitleRef} className="scroll-mt-28 font-display text-2xl font-semibold text-ink">
+          {selected.label}
+        </h3>
+        {selectedBookings.length === 0 ? (
+          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+            {space ? labels.noneInSpace : labels.none}
+          </p>
+        ) : (
+          <ul className="mt-5 flex flex-col gap-3">
+            {selectedBookings.map((booking) => (
+              <li
+                key={booking.id}
+                className={`rounded-xs border-l-4 px-4 py-3 ${SPACE_STYLES[booking.space].chip}`}
               >
-                {weekday.short}
-              </span>
+                <p className="font-display text-base font-semibold text-ink-soft">
+                  {booking.time ?? labels.allDay}
+                </p>
+                <p className="font-display text-xl leading-snug font-semibold text-pretty text-ink">
+                  {booking.title}
+                </p>
+                {booking.location && (
+                  <p className="mt-0.5 text-base text-ink-soft">
+                    <EventMeta icon="pin">{booking.location}</EventMeta>
+                  </p>
+                )}
+              </li>
             ))}
-          </div>
-          {weeks.map((week, row) => (
-            <div key={row} className="grid grid-cols-7">
-              {week.map((cell, column) => {
-                if (!cell) {
-                  return (
-                    <div
-                      key={column}
-                      className="border-b border-line bg-mist/60 not-first:border-l"
-                    />
-                  );
-                }
-                const bookings = shown(cell);
-                const isSelected = cell.key === selected.key;
-                const isToday = cell.key === todayKey;
-                return (
-                  <button
-                    key={cell.key}
-                    type="button"
-                    aria-pressed={isSelected}
-                    aria-label={dayAria(cell, bookings.length)}
-                    onClick={() => setSelectedKey(cell.key)}
-                    className={`relative flex min-h-16 min-w-0 flex-col items-center gap-1 border-b border-line p-1.5 text-left transition-colors not-first:border-l focus-visible:z-10 lg:min-h-36 lg:items-stretch lg:p-2 ${FOCUS_RING} ${
-                      isSelected ? "bg-azure ring-2 ring-indigo ring-inset" : "hover:bg-mist"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-base font-semibold ${
-                        isToday ? "bg-magenta text-white" : "text-ink"
-                      }`}
-                    >
-                      {cell.day}
-                    </span>
-                    <span aria-hidden="true" className="flex flex-wrap justify-center gap-1 lg:hidden">
-                      {bookings.slice(0, DOTS_PER_DAY).map((booking) => (
-                        <span
-                          key={booking.id}
-                          className={`h-1.5 w-1.5 rounded-full ${SPACE_STYLES[booking.space].dot}`}
-                        />
-                      ))}
-                    </span>
-                    <span aria-hidden="true" className="hidden min-w-0 flex-col gap-1 lg:flex">
-                      {bookings.slice(0, CHIPS_PER_DAY).map((booking) => (
-                        <span
-                          key={booking.id}
-                          className={`truncate rounded-xs border-l-4 px-1.5 py-0.5 text-xs leading-snug text-ink xl:text-sm ${SPACE_STYLES[booking.space].chip}`}
-                        >
-                          {booking.title}
-                        </span>
-                      ))}
-                      {bookings.length > CHIPS_PER_DAY && (
-                        <span className="px-1.5 font-display text-xs font-semibold text-ink-soft xl:text-sm">
-                          {labels.more.replace("{count}", String(bookings.length - CHIPS_PER_DAY))}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-
-        <div aria-live="polite" className="px-5 py-7 sm:px-8 lg:col-span-4 lg:border-l lg:border-line">
-          {selected.key === todayKey && (
-            <p className="mb-1 font-display text-sm font-semibold tracking-[0.16em] text-magenta-deep uppercase">
-              {labels.today}
-            </p>
-          )}
-          <h4 className="font-display text-2xl font-semibold text-ink">{selected.label}</h4>
-          {selectedBookings.length === 0 ? (
-            <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-              {space ? labels.noneInSpace : labels.none}
-            </p>
-          ) : (
-            <ul className="mt-5 flex flex-col gap-3">
-              {selectedBookings.map((booking) => (
-                <li
-                  key={booking.id}
-                  className={`rounded-xs border-l-4 px-4 py-3 ${SPACE_STYLES[booking.space].chip}`}
-                >
-                  <p className="font-display text-base font-semibold text-ink-soft">
-                    {booking.time ?? labels.allDay}
-                  </p>
-                  <p className="font-display text-xl leading-snug font-semibold text-pretty text-ink">
-                    {booking.title}
-                  </p>
-                  {booking.location && (
-                    <p className="mt-0.5 text-base text-ink-soft">
-                      <EventMeta icon="pin">{booking.location}</EventMeta>
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          </ul>
+        )}
       </div>
     </div>
   );

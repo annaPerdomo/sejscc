@@ -458,45 +458,7 @@
       "caption": "Calendar",
       "metaTitle": "Calendar",
       "metaDescription": "The facilities calendar for the Southeast Japanese School & Community Center in Norwalk, CA: room bookings for classes, clubs and events, plus school holidays and closures.",
-      "pageTitleLine1": "What's on",
-      "pageTitleLine2": "at the center",
-      "reel": {
-        "list": "Photos from around the center",
-        "pause": "Stop rotating photos of the center",
-        "play": "Rotate photos of the center automatically",
-        "photo": "Photo {n} of {total}",
-        "photos": [
-          {
-            "alt": "The gym floor at the center, with the SEJSCC crest painted at center court"
-          },
-          {
-            "alt": "The dojo's wooden name board, with each member's name on its own tag"
-          },
-          {
-            "alt": "Japanese School students sitting on a classroom floor, watching a teacher play the koto in 2018"
-          },
-          {
-            "alt": "Taiko volunteers in the center's kitchen behind a counter of desserts on bingo night"
-          },
-          {
-            "alt": "A ballroom couple's feet mid-step on the polished gym floor in 2025"
-          },
-          {
-            "alt": "Volunteers grilling at the 2023 pancake breakfast outside the center"
-          }
-        ]
-      },
-      "monthCta": "See the whole month",
-      "datesCta": "School holidays & center dates",
-      "pageLede": "Every class, club and event booked at the center, day by day.",
-      "today": {
-        "heading": "Today at the center",
-        "none": "Nothing today.",
-        "next": "Next up: {date}"
-      },
       "month": {
-        "accent": "月間予定",
-        "caption": "Month by Month",
         "previous": "Previous month",
         "next": "Next month",
         "today": "Today",

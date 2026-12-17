@@ -154,19 +154,6 @@ export const PHOTO_SLOTS: PhotoSlot[] = [
     defaultAltPath: "events.archive.heroPhotoAlt",
     shape: "wide",
   },
-  ...eventsPhotos.calendarReel.map(
-    (defaultSrc, i): PhotoSlot => ({
-      id: `events.calendar.${i}`,
-      page: "events",
-      section: "events-calendar",
-      group: "Calendar photos",
-      label: photoN(i),
-      defaultSrc,
-      defaultAltPath: `events.calendars.reel.photos.${i}.alt`,
-      shape: "wide",
-      takesTurns: true,
-    })
-  ),
   ...groupsPhotos.heroRotation.map(
     (defaultSrc, i): PhotoSlot => ({
       id: `groups.hero-rotation.${i}`,

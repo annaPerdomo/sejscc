@@ -98,19 +98,6 @@ export function bookingsByDay(
   return days;
 }
 
-export function nextDayWithBookings(
-  feed: Feed,
-  after: Date,
-  days: number,
-  locale: Locale,
-): { day: Date; bookings: DayBooking[] } | null {
-  const from = new Date(after.getTime() + DAY_MS);
-  const byDay = bookingsByDay(feed, from, new Date(from.getTime() + days * DAY_MS), locale);
-  const [key] = [...byDay.keys()].sort();
-  const bookings = key ? byDay.get(key) : undefined;
-  return key && bookings ? { day: new Date(`${key}T00:00:00Z`), bookings } : null;
-}
-
 export type CalendarDate = {
   id: string;
   title: string;

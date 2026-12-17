@@ -173,9 +173,6 @@ export const SITE_TEXT_PAGES: SiteTextPage[] = [
         field("events.lede", "Opening sentence (shown when no event is coming up)", "body"),
       ]),
       section("events-calendar", [
-        field("events.calendars.pageTitleLine1", "Heading, first line", "heading"),
-        field("events.calendars.pageTitleLine2", "Heading, second line", "heading"),
-        field("events.calendars.pageLede", "Opening sentence (shown if today’s bookings can’t be loaded)", "body"),
         field("events.calendars.facilities.description", "Line under “Facilities calendar”", "body"),
         field("events.calendars.comingEvents.description", "Line under “School holidays & center dates”", "body"),
       ]),

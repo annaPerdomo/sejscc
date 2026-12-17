@@ -154,15 +154,6 @@ export const eventsPhotos = {
     "/photos/events-reel-2025-festival-bon-odori-wide.jpg",
   ],
   archive: "/photos/events-odori-ondo.jpg",
-  /** Matches `events.calendars.reel.photos`; keep these photos off every other page. */
-  calendarReel: [
-    "/photos/calendar-gym-floor-crest.jpg",
-    "/photos/calendar-dojo-name-board.jpg",
-    "/photos/calendar-classroom-koto-2018.jpg",
-    "/photos/calendar-kitchen-bingo-night.jpg",
-    "/photos/calendar-gym-dance-steps-2025.jpg",
-    "/photos/calendar-pancake-breakfast-2023.jpg",
-  ],
 } as const;
 
 export const groupsPhotos = {

@@ -4,15 +4,12 @@ import { ExternalLink } from "@/components/external-link";
 import { FacilityCalendar, type CalendarCell } from "@/components/facility-calendar";
 import { GoogleCalendar } from "@/components/google-calendar";
 import { KanjiWatermark } from "@/components/kanji-watermark";
-import { PhotoHero } from "@/components/photo-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { SectionKicker } from "@/components/section-kicker";
-import { TodayAtCenter } from "@/components/today-at-center";
 import {
   bookingsByDay,
   dayKey,
   getCalendarFeed,
-  nextDayWithBookings,
   startOfDay,
   upcomingDates,
 } from "@/lib/calendar-feed";
@@ -29,14 +26,11 @@ import {
   wallClockNow,
 } from "@/lib/format";
 import { hasLocale, languageAlternates, localePath } from "@/lib/i18n";
-import { eventsPhotos } from "@/lib/photos";
-import { getSitePhotos, slotPhoto } from "@/lib/site-photos";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTHS_BACK = 12;
 const MONTHS_AHEAD = 18;
 const DATES_SHOWN = 8;
-const NEXT_DAY_SEARCH_DAYS = 60;
 const DATES_WINDOW_DAYS = 366;
 const A_SUNDAY = Date.UTC(2023, 0, 1);
 
@@ -77,18 +71,14 @@ function requestedMonth(raw: string | string[] | undefined, current: number): nu
 
 export default async function CalendarPage({ searchParams }: Props) {
   const [facilitiesSource, datesSource] = calendarSources;
-  const [dict, locale, photos, facilities, dates, { month: rawMonth }] = await Promise.all([
+  const [dict, locale, facilities, dates, { month: rawMonth }] = await Promise.all([
     getDictionary(),
     getLocale(),
-    getSitePhotos(),
     getCalendarFeed(facilitiesSource.calendarId),
     getCalendarFeed(datesSource.calendarId),
     searchParams,
   ]);
   const copy = dict.events.calendars;
-  const heroPhotos = eventsPhotos.calendarReel.map((_src, i) =>
-    slotPhoto(photos, `events.calendar.${i}`, copy.reel.photos[i]?.alt ?? "", locale),
-  );
 
   const today = startOfDay(wallClockNow());
   const todayKey = dayKey(today);
@@ -98,15 +88,6 @@ export default async function CalendarPage({ searchParams }: Props) {
   const before = monthStart(shownMonth + 1);
   const monthHref = (index: number) =>
     localePath(locale, index === currentMonth ? "/calendar" : `/calendar?month=${monthParam(index)}`);
-
-  const todaysBookings = facilities
-    ? (bookingsByDay(facilities, today, new Date(today.getTime() + DAY_MS), locale).get(todayKey) ??
-      [])
-    : [];
-  const nextDay =
-    facilities && todaysBookings.length === 0
-      ? nextDayWithBookings(facilities, today, NEXT_DAY_SEARCH_DAYS, locale)
-      : null;
 
   const monthBookings = facilities ? bookingsByDay(facilities, from, before, locale) : null;
   const cells: (CalendarCell | null)[] = Array.from({ length: from.getUTCDay() }, () => null);
@@ -139,75 +120,29 @@ export default async function CalendarPage({ searchParams }: Props) {
 
   return (
     <>
-      <PhotoHero
-        photo={heroPhotos[0].src}
-        photoAlt={heroPhotos[0].alt}
-        photoFraming={heroPhotos[0].framing}
-        photos={heroPhotos}
-        rotationLabels={{
-          pause: copy.reel.pause,
-          play: copy.reel.play,
-          list: copy.reel.list,
-          photo: copy.reel.photo,
-        }}
-        accent={copy.accent}
-        caption={copy.caption}
-        titleLine1={copy.pageTitleLine1}
-        titleLine2={copy.pageTitleLine2}
-        lede={
-          facilities ? (
-            <TodayAtCenter
-              month={formatEventMonth(today, locale) ?? ""}
-              day={formatEventDay(today, locale) ?? ""}
-              weekday={formatWeekday(today, locale)}
-              dateInWords={formatLongDay(today, locale)}
-              bookings={todaysBookings}
-              next={
-                nextDay && {
-                  dateInWords: formatLongDay(nextDay.day, locale),
-                  bookings: nextDay.bookings,
-                }
-              }
-              labels={{
-                heading: copy.today.heading,
-                none: copy.today.none,
-                next: copy.today.next,
-                allDay: copy.month.allDay,
-              }}
-            />
-          ) : (
-            <p>{copy.pageLede}</p>
-          )
-        }
-        actions={
-          <>
-            <a href="#month" className="button-light px-7 py-4 text-base">
-              {copy.monthCta}
-            </a>
-            <a
-              href="#dates"
-              className="link-arrow py-2 font-display text-lg font-semibold text-sky hover:text-white"
-            >
-              {copy.datesCta}
-            </a>
-          </>
-        }
-      />
-
       <section
         id="month"
-        className="seigaiha-rings seigaiha-rings-fade relative scroll-mt-28 bg-paper pt-14 pb-20 sm:pt-16 sm:pb-24"
+        className="seigaiha-rings seigaiha-rings-fade relative scroll-mt-28 bg-paper pt-8 pb-20 sm:pt-10 sm:pb-24"
       >
         <div className="relative mx-auto max-w-wide px-5 sm:px-10 lg:px-16">
+          <div className="enter-rise mb-6 flex flex-col gap-y-3 lg:flex-row lg:items-end lg:justify-between lg:gap-x-12">
+            <div>
+              <SectionKicker
+                accent={copy.accent}
+                caption={copy.caption}
+                size="lg"
+                entrance="load"
+              />
+              <SectionHeading as="h1" className="mt-3 sm:text-5xl">
+                {copy.facilities.label}
+              </SectionHeading>
+            </div>
+            <p className="max-w-xl text-lg leading-relaxed text-ink-soft">
+              {copy.facilities.description}
+            </p>
+          </div>
           {facilities ? (
             <>
-              <div className="reveal-rise mb-8 max-w-3xl">
-                <SectionKicker accent={copy.month.accent} caption={copy.month.caption} size="lg" />
-                <SectionHeading className="mt-4 sm:text-5xl">{copy.facilities.label}</SectionHeading>
-                <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-                  {copy.facilities.description}
-                </p>
-              </div>
               <FacilityCalendar
                 key={shownMonth}
                 monthLabel={formatMonthYear(from, locale)}
@@ -242,6 +177,7 @@ export default async function CalendarPage({ searchParams }: Props) {
               description={copy.facilities.description}
               frameTitle={copy.facilities.frameTitle}
               openLabel={copy.openLabel}
+              bare
             />
           )}
         </div>
