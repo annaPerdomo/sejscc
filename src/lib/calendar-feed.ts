@@ -19,11 +19,11 @@ function feedUrl(calendarId: string) {
   return `https://calendar.google.com/calendar/ical/${encodeURIComponent(calendarId)}/public/basic.ics`;
 }
 
-export const getCalendarFeed = cache(async (calendarId: string): Promise<Feed | null> => {
+const fetchFeed = cache(async (url: string, uncached: boolean): Promise<Feed | null> => {
   try {
-    const response = await fetch(feedUrl(calendarId), {
+    const response = await fetch(url, {
       signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
-      next: { revalidate: FEED_CACHE_SECONDS },
+      ...(uncached ? { cache: "no-store" } : { next: { revalidate: FEED_CACHE_SECONDS } }),
     });
     if (!response.ok) return null;
     const text = await response.text();
@@ -33,6 +33,17 @@ export const getCalendarFeed = cache(async (calendarId: string): Promise<Feed | 
     return null;
   }
 });
+
+export function getCalendarFeedAt(
+  url: string,
+  options?: { cache?: "no-store" },
+): Promise<Feed | null> {
+  return fetchFeed(url, options?.cache === "no-store");
+}
+
+export function getCalendarFeed(calendarId: string): Promise<Feed | null> {
+  return getCalendarFeedAt(feedUrl(calendarId));
+}
 
 export function dayKey(date: Date): string {
   return date.toISOString().slice(0, 10);

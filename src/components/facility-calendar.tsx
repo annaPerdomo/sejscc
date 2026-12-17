@@ -82,6 +82,7 @@ export function FacilityCalendar({
   todayHref,
   labels,
   spaceLabels,
+  filterBySpace = true,
 }: {
   monthLabel: string;
   weekdays: { short: string; long: string }[];
@@ -94,6 +95,7 @@ export function FacilityCalendar({
   todayHref: string | null;
   labels: Labels;
   spaceLabels: Record<CalendarSpace, string>;
+  filterBySpace?: boolean;
 }) {
   const [selectedKey, setSelectedKey] = useState(initialKey);
   const [space, setSpace] = useState<CalendarSpace | null>(null);
@@ -137,7 +139,7 @@ export function FacilityCalendar({
         <h2 className="font-display text-3xl font-light tracking-[0.01em] sm:text-4xl">
           {monthLabel}
         </h2>
-        {spacesInUse.length > 1 && (
+        {filterBySpace && spacesInUse.length > 1 && (
           <div
             role="group"
             aria-label={labels.filter}

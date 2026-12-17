@@ -1,10 +1,13 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { SITE_SETTINGS_ID, siteSettings } from "@/db/schema";
 import { AdminError, runAction, type ActionResult } from "@/lib/action-result";
 import { requireAdmin, requireUser, revalidateSite } from "@/lib/admin";
+import { parseBoardCalendarAddress } from "@/lib/board-calendar";
+import { getCalendarFeedAt } from "@/lib/calendar-feed";
 import { CENTER_ADDRESS, CENTER_EMAIL, CENTER_PHONE } from "@/lib/center";
 import { trackChange, type Editor } from "@/lib/change-log";
 import { normalizeContactEmail, wallClockNow } from "@/lib/format";
@@ -157,6 +160,41 @@ function checkedDonationText(field: keyof typeof DONATION_TEXT_LIMITS, raw: stri
   const value = raw.trim();
   if (value.length > max) throw new AdminError(tooLongMessage(noun, max));
   return value || null;
+}
+
+async function saveBoardCalendarAddress(admin: Editor, boardCalendarAddress: string | null) {
+  try {
+    await upsertSiteSettings(admin, { boardCalendarAddress });
+  } catch {
+    throw new AdminError("The board calendar couldn't be saved. Try again in a moment.");
+  }
+  revalidatePath("/admin/board-calendar");
+}
+
+export async function connectBoardCalendar(raw: string): Promise<ActionResult> {
+  return runAction(async () => {
+    const admin = await requireAdmin();
+    if (!raw.trim()) throw new AdminError("Paste the secret address from Google Calendar first.");
+    const address = parseBoardCalendarAddress(raw);
+    if (!address) {
+      throw new AdminError(
+        "That isn't the board calendar's secret address. In Google Calendar, copy the address under “Secret address in iCal format” and paste it here."
+      );
+    }
+    if (!(await getCalendarFeedAt(address, { cache: "no-store" }))) {
+      throw new AdminError(
+        "Google Calendar didn't send the board calendar for that address. Check that you copied the secret address for the board's calendar, then try again."
+      );
+    }
+    await saveBoardCalendarAddress(admin, address);
+  });
+}
+
+export async function disconnectBoardCalendar(): Promise<ActionResult> {
+  return runAction(async () => {
+    const admin = await requireAdmin();
+    await saveBoardCalendarAddress(admin, null);
+  });
 }
 
 export async function updateDonationDetails(

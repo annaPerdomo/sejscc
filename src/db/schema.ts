@@ -182,6 +182,7 @@ export const siteSettings = pgTable("site_setting", {
   announcementUrl: text("announcement_url"),
   announcementLinkLabel: text("announcement_link_label"),
   announcementUntil: timestamp("announcement_until", { mode: "date" }),
+  boardCalendarAddress: text("board_calendar_address"),
   updatedAt: timestamp("updated_at", { mode: "date" })
     .notNull()
     .defaultNow()

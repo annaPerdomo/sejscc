@@ -1,38 +1,26 @@
 import type { Metadata } from "next";
 import { DatePage } from "@/components/date-page";
 import { ExternalLink } from "@/components/external-link";
-import { FacilityCalendar, type CalendarCell } from "@/components/facility-calendar";
+import { FacilityCalendar } from "@/components/facility-calendar";
 import { GoogleCalendar } from "@/components/google-calendar";
 import { KanjiWatermark } from "@/components/kanji-watermark";
 import { SectionHeading } from "@/components/section-heading";
 import { SectionKicker } from "@/components/section-kicker";
-import {
-  bookingsByDay,
-  dayKey,
-  getCalendarFeed,
-  startOfDay,
-  upcomingDates,
-} from "@/lib/calendar-feed";
+import { getCalendarFeed, startOfDay, upcomingDates } from "@/lib/calendar-feed";
+import { buildMonthView, monthParam, parseMonthParam } from "@/lib/calendar-month";
 import { calendarSources, calendarSubscribeUrl } from "@/lib/calendars";
 import { getDictionary, getDictionaryFor, getLocale } from "@/lib/dictionaries";
 import {
   formatEventDay,
   formatEventMonth,
-  formatLongDay,
-  formatMonthYear,
   formatShortEventDate,
-  formatShortWeekday,
-  formatWeekday,
   wallClockNow,
 } from "@/lib/format";
 import { hasLocale, languageAlternates, localePath } from "@/lib/i18n";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MONTHS_BACK = 12;
-const MONTHS_AHEAD = 18;
 const DATES_SHOWN = 8;
 const DATES_WINDOW_DAYS = 366;
-const A_SUNDAY = Date.UTC(2023, 0, 1);
 
 type Props = {
   params: Promise<{ lang: string }>;
@@ -50,25 +38,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function monthIndex(date: Date): number {
-  return date.getUTCFullYear() * 12 + date.getUTCMonth();
-}
-
-function monthStart(index: number): Date {
-  return new Date(Date.UTC(Math.floor(index / 12), index % 12, 1));
-}
-
-function monthParam(index: number): string {
-  return monthStart(index).toISOString().slice(0, 7);
-}
-
-function requestedMonth(raw: string | string[] | undefined, current: number): number {
-  const match = typeof raw === "string" ? /^(\d{4})-(0[1-9]|1[0-2])$/.exec(raw) : null;
-  if (!match) return current;
-  const index = Number(match[1]) * 12 + Number(match[2]) - 1;
-  return Math.min(Math.max(index, current - MONTHS_BACK), current + MONTHS_AHEAD);
-}
-
 export default async function CalendarPage({ searchParams }: Props) {
   const [facilitiesSource, datesSource] = calendarSources;
   const [dict, locale, facilities, dates, { month: rawMonth }] = await Promise.all([
@@ -80,34 +49,19 @@ export default async function CalendarPage({ searchParams }: Props) {
   ]);
   const copy = dict.events.calendars;
 
-  const today = startOfDay(wallClockNow());
-  const todayKey = dayKey(today);
-  const currentMonth = monthIndex(today);
-  const shownMonth = requestedMonth(rawMonth, currentMonth);
-  const from = monthStart(shownMonth);
-  const before = monthStart(shownMonth + 1);
-  const monthHref = (index: number) =>
-    localePath(locale, index === currentMonth ? "/calendar" : `/calendar?month=${monthParam(index)}`);
-
-  const monthBookings = facilities ? bookingsByDay(facilities, from, before, locale) : null;
-  const cells: (CalendarCell | null)[] = Array.from({ length: from.getUTCDay() }, () => null);
-  for (let day = from; day < before; day = new Date(day.getTime() + DAY_MS)) {
-    const key = dayKey(day);
-    cells.push({
-      key,
-      day: day.getUTCDate(),
-      label: formatLongDay(day, locale),
-      bookings: monthBookings?.get(key) ?? [],
-    });
-  }
-  while (cells.length % 7 !== 0) cells.push(null);
-  const weeks = Array.from({ length: cells.length / 7 }, (_, row) =>
-    cells.slice(row * 7, row * 7 + 7),
-  );
-  const weekdays = Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(A_SUNDAY + i * DAY_MS);
-    return { short: formatShortWeekday(day, locale), long: formatWeekday(day, locale) };
-  });
+  const now = wallClockNow();
+  const today = startOfDay(now);
+  const currentMonth = monthParam(now);
+  const monthView = facilities
+    ? buildMonthView({
+        feed: facilities,
+        month: parseMonthParam(rawMonth),
+        now,
+        locale,
+        hrefFor: (month) =>
+          localePath(locale, month === currentMonth ? "/calendar" : `/calendar?month=${month}`),
+      })
+    : null;
 
   const schoolDates = dates
     ? upcomingDates(
@@ -141,22 +95,18 @@ export default async function CalendarPage({ searchParams }: Props) {
               {copy.facilities.description}
             </p>
           </div>
-          {facilities ? (
+          {monthView ? (
             <>
               <FacilityCalendar
-                key={shownMonth}
-                monthLabel={formatMonthYear(from, locale)}
-                weekdays={weekdays}
-                weeks={weeks}
-                todayKey={todayKey}
-                initialKey={shownMonth === currentMonth ? todayKey : dayKey(from)}
-                previousHref={
-                  shownMonth > currentMonth - MONTHS_BACK ? monthHref(shownMonth - 1) : null
-                }
-                nextHref={
-                  shownMonth < currentMonth + MONTHS_AHEAD ? monthHref(shownMonth + 1) : null
-                }
-                todayHref={shownMonth === currentMonth ? null : monthHref(currentMonth)}
+                key={monthView.shownMonth}
+                monthLabel={monthView.monthLabel}
+                weekdays={monthView.weekdays}
+                weeks={monthView.weeks}
+                todayKey={monthView.todayKey}
+                initialKey={monthView.initialKey}
+                previousHref={monthView.previousHref}
+                nextHref={monthView.nextHref}
+                todayHref={monthView.todayHref}
                 labels={copy.month}
                 spaceLabels={copy.spaces}
               />
