@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { unlockDocumentary, type UnlockState } from "./actions";
 
-const INITIAL_STATE: UnlockState = { error: null, passcode: "" };
+const INITIAL_STATE: UnlockState = { error: null };
 
 export function DocumentaryPasscodeForm({
   lang,
@@ -13,6 +13,7 @@ export function DocumentaryPasscodeForm({
   labels: { passcode: string; submit: string; wrong: string; unavailable: string };
 }) {
   const [state, action, pending] = useActionState(unlockDocumentary, INITIAL_STATE);
+  const [passcode, setPasscode] = useState("");
   const message = state.error === "wrong" ? labels.wrong : state.error === "unavailable" ? labels.unavailable : "";
 
   return (
@@ -23,7 +24,8 @@ export function DocumentaryPasscodeForm({
         <input
           type="text"
           name="passcode"
-          defaultValue={state.passcode}
+          value={passcode}
+          onChange={(event) => setPasscode(event.target.value)}
           required
           maxLength={200}
           autoComplete="off"

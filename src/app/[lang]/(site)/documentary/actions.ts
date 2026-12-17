@@ -10,7 +10,7 @@ import {
 } from "@/lib/documentary";
 import { defaultLocale, hasLocale, localePath } from "@/lib/i18n";
 
-export type UnlockState = { error: "wrong" | "unavailable" | null; passcode: string };
+export type UnlockState = { error: "wrong" | "unavailable" | null };
 
 const PASSCODE_MAX_LENGTH = 200;
 const WRONG_PASSCODE_DELAY_MS = 1000;
@@ -25,18 +25,18 @@ export async function unlockDocumentary(
   const typed = typeof passcode === "string" ? passcode : "";
 
   const documentary = await getDocumentary();
-  if (!documentary) return { error: "unavailable", passcode: typed };
+  if (!documentary) return { error: "unavailable" };
 
   const storedToken = documentaryAccessToken(documentary.passcode);
   if (!storedToken) {
     console.error("Documentary passcode check is not configured: set AUTH_SECRET.");
-    return { error: "unavailable", passcode: typed };
+    return { error: "unavailable" };
   }
 
   const token = typed.length <= PASSCODE_MAX_LENGTH ? documentaryAccessToken(typed) : null;
   if (!tokensMatch(token, storedToken)) {
     await new Promise((resolve) => setTimeout(resolve, WRONG_PASSCODE_DELAY_MS));
-    return { error: "wrong", passcode: typed };
+    return { error: "wrong" };
   }
 
   (await cookies()).set(DOCUMENTARY_COOKIE, storedToken, {
